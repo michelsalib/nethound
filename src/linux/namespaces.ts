@@ -63,12 +63,16 @@ export function readNamespaces(
 	let names: string[] = [];
 	try {
 		names = readdirSync(join(root, "run/netns"));
-	} catch {}
+	} catch {
+		// no ip netns
+	}
 	for (const name of names)
 		try {
 			const ns = byInode.get(statSync(join(root, "run/netns", name)).ino);
 			if (ns) ns.name = name;
-		} catch {}
+		} catch {
+			// gone, or not ours to stat
+		}
 	for (const ns of out) {
 		const [pid] = ns.pids;
 		if (pid === undefined) continue;

@@ -2,6 +2,13 @@
 
 All notable changes to nethound (called netbeagle up to 0.7.0). Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Changed
+
+- The standalone binaries are compiled to machine code ahead of time (Bun 1.5's `bun compile`), each
+  on its own OS: about 53 MB instead of 161 MB, and they start in about half the time.
+
 ## 0.12.0 (2026-11-04)
 
 ### Added

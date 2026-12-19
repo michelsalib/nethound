@@ -399,7 +399,9 @@ export function replaceBinary(
 	rmSync(tmp, { force: true });
 	try {
 		rmSync(old, { force: true });
-	} catch {} // still running: it goes next time
+	} catch {
+		// still running: it goes next time
+	}
 	writeFileSync(tmp, data, {
 		mode: statSync(target).mode & 0o7777,
 		flag: "wx",

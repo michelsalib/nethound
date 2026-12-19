@@ -20,7 +20,9 @@ export function scanProcesses(proc: string): ProcessScan {
 	let pids: string[] = [];
 	try {
 		pids = readdirSync(proc).filter((d) => /^\d+$/.test(d));
-	} catch {}
+	} catch {
+		// no /proc: no processes
+	}
 	// lowest pid first, so a forked server's sockets go to the parent
 	pids.sort((a, b) => Number(a) - Number(b));
 	// boot time, in seconds since the epoch: processes' start times count from it
@@ -30,7 +32,9 @@ export function scanProcesses(proc: string): ProcessScan {
 			/^btime (\d+)/m,
 		);
 		boot = Number(btime?.[1] ?? 0) * 1000;
-	} catch {}
+	} catch {
+		// no boot time: no start times
+	}
 	for (const p of pids) {
 		const pid = Number(p);
 		const dir = join(proc, p);
@@ -85,7 +89,9 @@ function readProcess(dir: string, pid: number, boot: number): Process {
 	let cwd: string | undefined;
 	try {
 		cwd = readlinkSync(join(dir, "cwd"));
-	} catch {}
+	} catch {
+		// another user's process: no cwd
+	}
 	return {
 		pid,
 		name,
@@ -104,7 +110,9 @@ export function readUsers(passwd: string): Record<number, string> {
 	let text = "";
 	try {
 		text = readFileSync(passwd, "utf8");
-	} catch {}
+	} catch {
+		// no passwd file: uids stay numbers
+	}
 	for (const line of text.split("\n")) {
 		const [name, , uid] = line.split(":");
 		if (name && uid && /^\d+$/.test(uid)) users[Number(uid)] = name;

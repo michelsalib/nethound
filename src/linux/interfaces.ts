@@ -26,7 +26,9 @@ export function readInterfaces(
 	let names: string[] = [];
 	try {
 		names = readdirSync(net);
-	} catch {}
+	} catch {
+		// no /sys/class/net: no interfaces
+	}
 	const ifaces = names.map((name) => {
 		const dir = join(net, name);
 		const text = (f: string) => {
@@ -40,8 +42,10 @@ export function readInterfaces(
 		let master: string | undefined;
 		try {
 			master = basename(readlinkSync(join(dir, "master")));
-		} catch {}
-		let members: string[] = [];
+		} catch {
+			// not in a bridge or bond
+		}
+		let members: string[];
 		try {
 			members = readdirSync(join(dir, "brif"));
 		} catch {

@@ -149,7 +149,6 @@ export function parseIptablesRule(line: string): {
 			case "--jump":
 			case "-g":
 			case "--goto": {
-				i++;
 				const t = TARGETS[val];
 				if (t) rule.verdict = t;
 				else if (!PASSIVE.has(val)) {
@@ -488,7 +487,7 @@ export function readUfw(read: (p: string) => string): Firewall | undefined {
 }
 
 const attr = (tag: string, name: string) =>
-	tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+	[...tag.matchAll(/([\w-]+)="([^"]*)"/g)].find((m) => m[1] === name)?.[2];
 
 /** firewalld's zones and services, from /etc/firewalld over /usr/lib/firewalld. */
 export function readFirewalld(

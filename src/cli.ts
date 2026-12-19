@@ -176,7 +176,9 @@ async function main(argv: string[]): Promise<number> {
 	if (person) {
 		try {
 			notice = renameNotice(realpathSync(selfPath()));
-		} catch {}
+		} catch {
+			// no path on disk: no notice
+		}
 	}
 	if (
 		person &&

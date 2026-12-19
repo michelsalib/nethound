@@ -384,6 +384,8 @@ export function collectWindows(run: Run, firewall = false, neighbours = false) {
 	let data: WindowsData = {};
 	try {
 		data = JSON.parse(out.replace(/^﻿/, ""));
-	} catch {}
+	} catch {
+		// not JSON: nothing collected
+	}
 	return parseWindows(data);
 }

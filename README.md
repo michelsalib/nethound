@@ -341,9 +341,10 @@ nothing to configure.
 bun install
 bun run dev -- map          # run from source
 bun test                    # unit tests on the fixtures of each system, plus the built CLI on node on this machine
-bun run typecheck
-bun run lint                # Biome: formatting and lint
+bun check                   # type check
+bun lint && bun fmt         # lint, format
 bun run build               # dist/nethound.js, plain JS for node >= 20
+bun run build:bin           # dist/bin: the standalone binary for this machine, compiled ahead of time
 ```
 
 `test/fixtures/root` is a small Linux machine as `/proc`, `/sys` and `/etc` show it, written by

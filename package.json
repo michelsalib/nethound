@@ -39,14 +39,10 @@
 		"build": "bun build src/cli.ts --target=node --minify --outfile dist/nethound.js",
 		"build:bin": "bun scripts/build-binaries.ts",
 		"test": "bun test --timeout 30000",
-		"typecheck": "tsc",
-		"lint": "biome check",
-		"prepublishOnly": "bun run typecheck && bun run lint && bun run build && bun test --timeout 30000"
+		"prepublishOnly": "bun check && bun lint --max-warnings 0 && bun fmt --check && bun run build && bun test --timeout 30000"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.15",
-		"@types/bun": "^1.4.2",
-		"@types/node": "^26.6.4",
-		"typescript": "^7.0.2"
+		"@types/bun": "^1.5.0",
+		"@types/node": "^26.6.4"
 	}
 }
