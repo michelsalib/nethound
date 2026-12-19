@@ -9,21 +9,21 @@ import { neighbour } from "../net.ts";
 const ATF_COM = 0x2;
 
 export function parseArp(text: string): Neighbour[] {
-	const out: Neighbour[] = [];
-	for (const line of text.split("\n").slice(1)) {
-		const [ip, , flags, mac, , iface] = line.trim().split(/\s+/);
-		if (!ip || !flags || !mac || !iface) continue;
-		if (!(Number.parseInt(flags, 16) & ATF_COM)) continue;
-		const n = neighbour(ip, mac, iface);
-		if (n) out.push(n);
-	}
-	return out;
+  const out: Neighbour[] = [];
+  for (const line of text.split("\n").slice(1)) {
+    const [ip, , flags, mac, , iface] = line.trim().split(/\s+/);
+    if (!ip || !flags || !mac || !iface) continue;
+    if (!(Number.parseInt(flags, 16) & ATF_COM)) continue;
+    const n = neighbour(ip, mac, iface);
+    if (n) out.push(n);
+  }
+  return out;
 }
 
 export function readNeighbours(proc: string): Neighbour[] {
-	try {
-		return parseArp(readFileSync(join(proc, "net/arp"), "utf8"));
-	} catch {
-		return [];
-	}
+  try {
+    return parseArp(readFileSync(join(proc, "net/arp"), "utf8"));
+  } catch {
+    return [];
+  }
 }

@@ -16,16 +16,16 @@ const target = `${file.replace(/^nethound/, "bun").replace(/\.exe$/, "")}${proce
 const out = process.argv[2] ?? join("dist", "bin");
 mkdirSync(out, { recursive: true });
 const r = spawnSync(
-	"bun",
-	[
-		"compile",
-		"src/cli.ts",
-		"--production",
-		"--trim",
-		`--target=${target}`,
-		"--outfile",
-		join(out, file),
-	],
-	{ stdio: "inherit" },
+  "bun",
+  [
+    "compile",
+    "src/cli.ts",
+    "--production",
+    "--trim",
+    `--target=${target}`,
+    "--outfile",
+    join(out, file),
+  ],
+  { stdio: "inherit" },
 );
 process.exit(r.status ?? 1);

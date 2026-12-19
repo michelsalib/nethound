@@ -1,48 +1,48 @@
 {
-	"name": "@michelsalib/nethound",
-	"version": "0.12.0",
-	"description": "See which process listens on each port, which interfaces reach it, and how everything on your machine connects",
-	"keywords": [
-		"network",
-		"ports",
-		"netstat",
-		"ss",
-		"lsof",
-		"interfaces",
-		"docker",
-		"routes",
-		"linux",
-		"macos",
-		"windows"
-	],
-	"license": "MIT",
-	"author": "Michel Salib",
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/michelsalib/nethound.git"
-	},
-	"homepage": "https://micheldev.com/nethound",
-	"bugs": "https://github.com/michelsalib/nethound/issues",
-	"type": "module",
-	"bin": {
-		"nethound": "dist/nethound.js"
-	},
-	"files": [
-		"dist/nethound.js",
-		"dist/SHA256SUMS"
-	],
-	"engines": {
-		"node": ">=20"
-	},
-	"scripts": {
-		"dev": "bun src/cli.ts",
-		"build": "bun build src/cli.ts --target=node --minify --outfile dist/nethound.js",
-		"build:bin": "bun scripts/build-binaries.ts",
-		"test": "bun test --timeout 30000",
-		"prepublishOnly": "bun check && bun lint --max-warnings 0 && bun fmt --check && bun run build && bun test --timeout 30000"
-	},
-	"devDependencies": {
-		"@types/bun": "^1.5.0",
-		"@types/node": "^26.6.4"
-	}
+  "name": "@michelsalib/nethound",
+  "version": "0.12.0",
+  "description": "See which process listens on each port, which interfaces reach it, and how everything on your machine connects",
+  "keywords": [
+    "network",
+    "ports",
+    "netstat",
+    "ss",
+    "lsof",
+    "interfaces",
+    "docker",
+    "routes",
+    "linux",
+    "macos",
+    "windows"
+  ],
+  "license": "MIT",
+  "author": "Michel Salib",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/michelsalib/nethound.git"
+  },
+  "homepage": "https://micheldev.com/nethound",
+  "bugs": "https://github.com/michelsalib/nethound/issues",
+  "type": "module",
+  "bin": {
+    "nethound": "dist/nethound.js"
+  },
+  "files": [
+    "dist/nethound.js",
+    "dist/SHA256SUMS"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "bun src/cli.ts",
+    "build": "bun build src/cli.ts --target=node --minify --outfile dist/nethound.js",
+    "build:bin": "bun scripts/build-binaries.ts",
+    "test": "bun test --timeout 30000",
+    "prepublishOnly": "bun check && bun lint --max-warnings 0 && bun fmt --check && bun run build && bun test --timeout 30000"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/node": "^26.6.4"
+  }
 }
