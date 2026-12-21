@@ -42,8 +42,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run lint
+      # bun's own type checker, linter and formatter
+      - run: bun check
+      - run: bun lint --max-warnings 0
+      - run: bun fmt --check
       - run: bun test --coverage --timeout 30000
       - run: bun run build
       - run: node dist/nethound.js --version
@@ -56,24 +58,6 @@ jobs:
       - name: Fixture is up to date
         if: runner.os == 'Linux'
         run: python3 scripts/fixture.py && git diff --exit-code test/fixtures
-      # the release cross-compiles them all on Linux; each OS runs its own, and prints every hash:
-      # the same on every runner means the cross-compiled ones are the native ones
-      - name: Standalone binaries
-        if: matrix.node == 24
-        shell: bash
-        run: |
-          bun run build:bin
-          (cd dist/bin && (sha256sum * 2>/dev/null || shasum -a 256 *))
-          case "$RUNNER_OS-$RUNNER_ARCH" in
-            Linux-X64) bin=nethound-linux-x64 ;;
-            Linux-ARM64) bin=nethound-linux-arm64 ;;
-            macOS-ARM64) bin=nethound-darwin-arm64 ;;
-            macOS-X64) bin=nethound-darwin-x64 ;;
-            Windows-X64) bin=nethound-windows-x64.exe ;;
-          esac
-          dist/bin/$bin --version
-          dist/bin/$bin map > /dev/null
-          dist/bin/$bin list
       - run: shellcheck install.sh scripts/update-package-repos.sh
         if: runner.os == 'Linux'
       - name: PSScriptAnalyzer
@@ -84,3 +68,46 @@ jobs:
           $issues = Invoke-ScriptAnalyzer -Path install.ps1 -Severity Warning,Error
           $issues | Format-Table -AutoSize
           if ($issues) { exit 1 }
+
+  # bun compile builds machine code for the machine it runs on only, so each release binary is built
+  # on its own OS and CPU, here and in the release, then run there
+  binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, bin: nethound-linux-x64 }
+          - { os: ubuntu-24.04-arm, bin: nethound-linux-arm64 }
+          - { os: macos-15-intel, bin: nethound-darwin-x64 }
+          - { os: macos-latest, bin: nethound-darwin-arm64 }
+          - { os: windows-latest, bin: nethound-windows-x64.exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      # the release files must be reproducible from the source: the same build twice
+      - name: Build, twice
+        shell: bash
+        run: |
+          bun run build:bin
+          cp "dist/bin/$BIN" "$RUNNER_TEMP/first"
+          bun run build:bin
+          cmp "$RUNNER_TEMP/first" "dist/bin/$BIN"
+          (cd dist/bin && (sha256sum "$BIN" 2>/dev/null || shasum -a 256 "$BIN"))
+        env:
+          BIN: ${{ matrix.bin }}
+      - name: Run it
+        shell: bash
+        run: |
+          "dist/bin/$BIN" --version
+          "dist/bin/$BIN" map > /dev/null
+          "dist/bin/$BIN" list
+          "dist/bin/$BIN" doctor > /dev/null || [ $? -eq 1 ]
+        env:
+          BIN: ${{ matrix.bin }}

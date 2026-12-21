@@ -13,8 +13,10 @@ machine itself.
 bun install
 bun run dev -- map          # run from source
 bun test                    # unit tests on test/fixtures/root, plus the built CLI on node on this machine
-bun run typecheck
-bun run lint                # Biome: formatting and lint; `bunx biome check --write` fixes most of it
+bun check                   # type check
+bun lint                    # `bun lint --fix` fixes most of it
+bun fmt                     # format
+bun run build:bin           # dist/bin: the standalone binary for this machine
 ```
 
 `test/fixtures/root` is a small machine as `/proc`, `/sys` and `/etc` show it, written by

@@ -7,11 +7,11 @@ import { spawnSync } from "node:child_process";
 export type Run = (cmd: string, args: string[]) => string;
 
 export const run: Run = (cmd, args) => {
-	const r = spawnSync(cmd, args, {
-		encoding: "utf8",
-		timeout: 15000,
-		maxBuffer: 64 * 1024 * 1024,
-		windowsHide: true,
-	});
-	return r.error ? "" : (r.stdout ?? "");
+  const r = spawnSync(cmd, args, {
+    encoding: "utf8",
+    timeout: 15000,
+    maxBuffer: 64 * 1024 * 1024,
+    windowsHide: true,
+  });
+  return r.error ? "" : (r.stdout ?? "");
 };

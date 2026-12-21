@@ -5,5 +5,5 @@
 ## Checklist
 
 - [ ] A test that fails without this change
-- [ ] `bun run lint`, `bun run typecheck` and `bun test` pass
+- [ ] `bun check`, `bun lint`, `bun fmt --check` and `bun test` pass
 - [ ] User-visible changes are in `CHANGELOG.md` under "Unreleased"

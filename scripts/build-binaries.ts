@@ -1,33 +1,31 @@
-// Standalone binaries for the GitHub release: bun build --compile, cross-compiled from one machine.
-// Each embeds the Bun runtime the target needs; the x64 ones use Bun's baseline build, which runs on
-// CPUs without AVX2. The same source and Bun version give the same bytes, wherever they are built.
+// The standalone binary for this machine, for the GitHub release: bun compile turns the TypeScript
+// into machine code ahead of time (no JIT, no bundled bun CLI) and --trim drops the Bun and Node APIs
+// nethound never calls. It can't cross-compile, so CI and the release build each binary on its own
+// OS and CPU. x64 targets Bun's baseline build, which runs on CPUs without AVX2. The same source,
+// Bun version and output path give the same bytes.
 import { spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { binaryName } from "../src/update.ts";
 
-const TARGETS: Record<string, string> = {
-	"nethound-linux-x64": "bun-linux-x64-baseline",
-	"nethound-linux-arm64": "bun-linux-arm64",
-	"nethound-darwin-x64": "bun-darwin-x64-baseline",
-	"nethound-darwin-arm64": "bun-darwin-arm64",
-	"nethound-windows-x64.exe": "bun-windows-x64-baseline",
-};
+const file = binaryName();
+if (!file) throw new Error(`no binary for ${process.platform}-${process.arch}`);
+// nethound-linux-x64 → bun-linux-x64-baseline
+const target = `${file.replace(/^nethound/, "bun").replace(/\.exe$/, "")}${process.arch === "x64" ? "-baseline" : ""}`;
 
 const out = process.argv[2] ?? join("dist", "bin");
 mkdirSync(out, { recursive: true });
-for (const [file, target] of Object.entries(TARGETS)) {
-	const r = spawnSync(
-		"bun",
-		[
-			"build",
-			"src/cli.ts",
-			"--compile",
-			"--minify",
-			`--target=${target}`,
-			"--outfile",
-			join(out, file),
-		],
-		{ stdio: "inherit" },
-	);
-	if (r.status !== 0) process.exit(r.status ?? 1);
-}
+const r = spawnSync(
+  "bun",
+  [
+    "compile",
+    "src/cli.ts",
+    "--production",
+    "--trim",
+    `--target=${target}`,
+    "--outfile",
+    join(out, file),
+  ],
+  { stdio: "inherit" },
+);
+process.exit(r.status ?? 1);

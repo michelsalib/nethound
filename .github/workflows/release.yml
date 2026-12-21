@@ -35,12 +35,49 @@ jobs:
         with:
           node-version: 24
       - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-      - run: bun run lint
+      # bun's own type checker, linter and formatter
+      - run: bun check
+      - run: bun lint --max-warnings 0
+      - run: bun fmt --check
       - run: bun test --timeout 30000
 
-  build:
+  # bun compile only builds for the machine it runs on: one runner per binary
+  binaries:
     needs: test
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, bin: nethound-linux-x64 }
+          - { os: ubuntu-24.04-arm, bin: nethound-linux-arm64 }
+          - { os: macos-15-intel, bin: nethound-darwin-x64 }
+          - { os: macos-latest, bin: nethound-darwin-arm64 }
+          - { os: windows-latest, bin: nethound-windows-x64.exe }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run build:bin
+      - run: '"dist/bin/$BIN" --version'
+        shell: bash
+        env:
+          BIN: ${{ matrix.bin }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: bin-${{ matrix.bin }}
+          path: dist/bin/${{ matrix.bin }}
+          if-no-files-found: error
+
+  build:
+    needs: binaries
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -56,8 +93,13 @@ jobs:
         run: test "${GITHUB_REF_NAME#v}" = "$(node -p 'require("./package.json").version')"
       - run: bun install --frozen-lockfile
       - run: bun run build
-      # cross-compiled here for every platform; CI checks each one runs on its own
-      - run: bun run build:bin
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: bin-*
+          merge-multiple: true
+          path: dist/bin
+      - name: All five binaries
+        run: ls dist/bin && test "$(ls dist/bin | wc -l)" -eq 5
       - run: shellcheck install.sh scripts/update-package-repos.sh
       - name: Release files
         run: |
